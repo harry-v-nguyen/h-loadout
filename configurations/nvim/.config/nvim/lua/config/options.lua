@@ -1,3 +1,4 @@
+require("config.remote_clipboard").setup()
 vim.opt.number = true
 vim.opt.cursorline = true
 -- vim.opt.relativenumber = true
