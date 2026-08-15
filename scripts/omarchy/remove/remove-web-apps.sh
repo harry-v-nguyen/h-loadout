@@ -10,3 +10,11 @@ apps=(
 )
 
 ~/.local/share/omarchy/bin/omarchy-webapp-remove "${apps[@]}"
+
+for app in "${apps[@]}"; do
+    desktop="$HOME/.local/share/applications/$app.desktop"
+
+    if [[ -f "$desktop" ]]; then
+        rm "$desktop"
+    fi
+done
