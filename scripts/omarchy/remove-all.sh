@@ -9,6 +9,7 @@ echo -e "Removing specified packages...\n"
 ./scripts/omarchy/remove/remove-alacritty.sh
 ./scripts/omarchy/remove/remove-chromium.sh
 ./scripts/omarchy/remove/remove-cliamp.sh
+./scripts/omarchy/remove/remove-foot.sh
 ./scripts/omarchy/remove/remove-kdenlive.sh
 ./scripts/omarchy/remove/remove-obs.sh
 ./scripts/omarchy/remove/remove-obsidian.sh
