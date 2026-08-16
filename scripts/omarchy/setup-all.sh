@@ -11,6 +11,7 @@ echo -e "Setting up configurations...\n"
 ./scripts/omarchy/setup/setup-background.sh
 ./scripts/omarchy/setup/setup-default-browser.sh
 ./scripts/omarchy/setup/setup-default-terminal.sh
+./scripts/omarchy/setup/setup-waybar-transparency.sh
 
 echo "Finished setting up configurations..."
 
