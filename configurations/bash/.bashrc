@@ -10,6 +10,10 @@ if [[ -d "$mise_shims" && ":$PATH:" != *":$mise_shims:"* ]]; then
 fi
 unset mise_shims
 
+if [[ -r "$HOME/.bashrc.local" ]]; then
+    source "$HOME/.bashrc.local"
+fi
+
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
