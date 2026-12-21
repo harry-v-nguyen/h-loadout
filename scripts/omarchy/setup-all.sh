@@ -4,6 +4,7 @@ set -e
 
 echo -e "Setting up configurations...\n"
 
+./scripts/omarchy/setup/setup-agent-skills.sh
 ./scripts/omarchy/setup/setup-dotfiles.sh
 ./scripts/omarchy/setup/setup-font.sh
 ./scripts/omarchy/setup/setup-git.sh
