@@ -17,6 +17,8 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
+alias docksock='sudo socat UNIX-LISTEN:/tmp/fin-tracker-docker.sock,fork,mode=0600,user=harry UNIX-CONNECT:/var/run/docker.sock'
+
 # Editor
 export EDITOR='nvim'
 export VISUAL='nvim'
@@ -65,4 +67,4 @@ if command -v eza &> /dev/null; then
   alias lta='lt -a'
 fi
 
-export PATH=/home/harry/.opencode/bin:$PATH
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
