@@ -2,6 +2,14 @@
 # ~/.bashrc
 #
 
+export PATH="$HOME/.local/bin:$PATH"
+
+mise_shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+if [[ -d "$mise_shims" && ":$PATH:" != *":$mise_shims:"* ]]; then
+    export PATH="$mise_shims:$PATH"
+fi
+unset mise_shims
+
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
@@ -32,6 +40,10 @@ parse_git_branch() {
 PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\] \[\033[01;35m\](\@)\[\033[00m\]: \[\033[01;34m\]\w \[\033[01;31m\]$(parse_git_branch)\[\033[00m\]\n\$ '
 
 # Tab completion / Readline enhancements
+if [[ -z ${BASH_COMPLETION_VERSINFO+x} && -r /usr/share/bash-completion/bash_completion ]]; then
+    source /usr/share/bash-completion/bash_completion
+fi
+
 bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
 bind 'set show-all-if-unmodified on'
@@ -54,9 +66,12 @@ fi
 
 # fzf for enhanced Ctrl+R reverse search
 if command -v fzf &> /dev/null; then
-  if [[ -f /usr/share/fzf/completion.bash ]]; then
-    source /usr/share/fzf/completion.bash
-  fi
+    if [[ -r /usr/share/fzf/completion.bash ]]; then
+        source /usr/share/fzf/completion.bash
+    fi
+    if [[ -r /usr/share/doc/fzf/examples/key-bindings.bash ]]; then
+        source /usr/share/doc/fzf/examples/key-bindings.bash
+    fi
 fi
 
 # Enhanced `ls` aliases using eza (if available)
@@ -66,5 +81,3 @@ if command -v eza &> /dev/null; then
   alias lt='eza --tree --level=2 --long --icons --git'
   alias lta='lt -a'
 fi
-
-export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"

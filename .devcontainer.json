@@ -1,0 +1,10 @@
+{
+  "name": "h-loadout Ubuntu 24.04",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu24.04",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+  "postCreateCommand": "bash ./scripts/ubuntu-24.04/fresh-install.sh",
+  "waitFor": "postCreateCommand"
+}
