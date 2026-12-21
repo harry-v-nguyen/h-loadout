@@ -1,171 +1,29 @@
-# Agent Guidelines for h-loadout
+# Repository Guidelines
 
-This repository is a dotfiles management system for Linux environments (Fedora, Omarchy distribution). It contains configuration files and installation scripts for various development tools.
+## Project Structure
 
-## Build/Test Commands
+- `configurations/` contains GNU Stow packages. Each package mirrors its destination under `$HOME`. For example, `configurations/nvim/.config/nvim/` maps to `~/.config/nvim/`.
+- Neovim loads shared settings from `lua/config/` and plugin specifications from `lua/plugins/` within its configuration directory.
+- `scripts/omarchy/`, `scripts/fedora/`, and `scripts/ubuntu-22.04/` contain distro-specific provisioning scripts. `scripts/arch-archived/` contains legacy Arch scripts. `images/` holds wallpapers and profile pictures.
 
-This repository contains no build, lint, or test commands. Scripts are executed directly and configurations are managed via GNU Stow.
+## Setup and Development Commands
 
-### Testing Shell Scripts
-Run scripts directly to verify changes:
-```bash
-# Test specific scripts
-./scripts/omarchy/install/install-go.sh
-./scripts/omarchy/setup/setup-dotfiles.sh
+Run commands from the repository root. This repository requires no build step.
 
-# Test installation script with echo (dry-run simulation)
-# Edit script to add "echo" before "yay" commands
-```
+- `./scripts/fedora/fresh-install.sh` runs package installation and dotfile setup. Ubuntu 22.04 follows the same sequence through its own entry point.
+- `./scripts/omarchy/fresh-install.sh` updates Omarchy, removes selected apps, installs packages, and applies settings. Its final setup step reboots the machine.
+- `./scripts/omarchy/install/install-go.sh` runs one installer. Use the matching distro's script when working on an individual package.
+- `stow -n -v -d configurations -t "$HOME" nvim` previews Neovim symlinks and reports conflicts. Drop `-n` to apply the links.
 
-### Testing Neovim Configurations
-```bash
-# Restart Neovim to load changes
-nvim --headless "+Lazy! sync" +qa
-# Check plugin health
-:checkhealth lsp
-```
+## Coding Style and Naming
 
-## Shell Script Guidelines
+Use `#!/usr/bin/env bash` and `set -e` for new provisioning scripts. Match the surrounding indentation, quote paths, and keep each script focused on one operation. Use executable, lowercase filenames such as `install-go.sh`, `setup-default-browser.sh`, and `remove-typora.sh`. Update the corresponding `*-all.sh` when the script belongs in the standard workflow. Follow distro conventions for package management, including Omarchy's package helpers, Fedora's `dnf`, and Ubuntu's `apt`.
 
-### File Structure
-- All scripts must use `#!/usr/bin/env bash` shebang
-- Always include `set -e` at the top for error handling
-- Use descriptive echo statements for progress tracking
-- Keep scripts minimal and single-purpose
+Indent Neovim Lua with tabs and follow the existing StyLua formatting configured through Conform. Use two spaces in Waybar JSONC.
 
-### Naming Conventions
-- Install scripts: `install-{tool-name}.sh`
-- Remove scripts: `remove-{tool-name}.sh`
-- Setup scripts: `setup-{feature}.sh`
-- Use lowercase with hyphens for file and directory names
+## Testing and Review
 
-### Code Style
-```bash
-#!/usr/bin/env bash
-
-set -e
-
-echo "Descriptive action message..."
-
-# Install packages (yay for AUR on Omarchy/Arch)
-yay -S --noconfirm --needed package-name
-
-# Remove packages
-yay -Rns --noconfirm --needed package-name
-
-# Stow setup pattern
-target="$HOME/.config/tool"
-[ -e "$target" ] && [ ! -L "$target" ] && mv "$target" "$target.bak"
-```
-
-### Error Handling
-- Always use `set -e` to exit on errors
-- Check for existing files/directories before creating symlinks
-- Backup existing non-symlinked files with `.bak` extension
-- Pattern: `[ -e "$target" ] && [ ! -L "$target" ] && mv "$target" "$target.bak"`
-
-### Package Management
-- Use `yay` for AUR packages on Omarchy/Arch
-- Use `dnf` for Fedora packages
-- Always use flags: `--noconfirm --needed`
-- For Go tools: `go install package@latest`
-
-## Lua Configuration Guidelines (Neovim)
-
-### File Organization
-- Use modular structure in `lua/config/` and `lua/plugins/`
-- Each plugin in separate file under `lua/plugins/`
-- Require modules in `init.lua` with `require("config.module-name")`
-
-### Code Style
-```lua
-return {
-    "author/plugin-name",
-    dependencies = { "dep1", "dep2" },
-    config = function()
-        -- Configuration code here
-    end,
-}
-```
-
-### Indentation and Formatting
-- Use tab indentation only (no spaces), consistent with existing code
-- Align tables vertically for readability
-- Add comments for section headers using dashes
-
-### Keybind Patterns
-```lua
-vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "[F]ind [F]iles" })
--- Descriptions use bracketed abbreviations
-```
-
-### LSP Configuration
-- Define servers in `servers` table
-- Use Mason for automatic installation
-- Configure per-language settings in server-specific tables
-- Attach keymaps in LspAttach autocmd
-
-## Configuration File Guidelines
-
-### Dotfiles Management
-- Use GNU Stow to manage symlinks from `configurations/` to `$HOME`
-- Maintain directory structure matching target paths under `.config/`
-- Example: `configurations/nvim/.config/nvim/` → `$HOME/.config/nvim`
-
-### Configuration Files
-- **bash**: `.bashrc` for shell configuration
-- **tmux**: `.tmux.conf` with clear section comments
-- **starship**: `starship.toml` with schema validation
-- **nvim**: Lua-based configuration, no comments unless asked
-- **ghostty**: Terminal emulator configuration
-- **waybar**: JSONC format for bar customization
-
-## General Conventions
-
-### File Paths
-- Use absolute paths in scripts: `$HOME` or `~`
-- Use relative paths for repository references: `$PWD` or `scripts/omarchy/...`
-
-### Script Execution
-- All scripts in `install/` are called by `install-all.sh`
-- All scripts in `setup/` are called by `setup-all.sh`
-- Fresh install uses pattern: remove-all.sh → install-all.sh → setup-all.sh
-
-### Repository Structure
-```
-configurations/    # All dotfiles (stow targets)
-scripts/          # Installation and setup scripts
-  fedora/         # Fedora-specific scripts
-  omarchy/        # Omarchy-distro specific scripts
-images/           # Wallpapers and profile pictures
-```
-
-### Adding New Configurations
-1. Create `configurations/tool-name/` directory mirroring target path (e.g., `.config/tool-name/`)
-2. Create install/setup scripts in `scripts/{distro}/install/` and `scripts/{distro}/setup/`
-3. Update corresponding `install-all.sh` or `setup-all.sh` if applicable
-
-### Stow Usage
-```bash
-# Stow all configurations
-stow -d configurations -t "$HOME" $(ls configurations)
-
-# Stow specific configuration
-stow -d configurations -t "$HOME" nvim
-stow -d configurations -t "$HOME" tmux
-
-# Restow (update existing)
-stow -R -d configurations -t "$HOME" nvim
-```
-
-### Stow Troubleshooting
-```bash
-# Dry-run to preview changes
-stow -n -d configurations -t "$HOME" nvim
-
-# Verbose mode for debugging
-stow -v -d configurations -t "$HOME" nvim
-
-# List symlinks
-stow -d configurations -t "$HOME" --no nvim
-```
+- Run `bash -n scripts/omarchy/install/install-go.sh` with the path of each changed Bash script. The repository has no automated test suite or coverage target.
+- Run the affected script on its target distro, preferably in a disposable environment for package removals or full setup. Preview dotfile links with Stow. For Neovim changes, restart with the updated configuration and run `:checkhealth`.
+- Use a short, imperative commit subject. Recent history often uses `feat:`, as in `feat: setup waybar transparency`.
+- In pull requests, name the affected distros or tools, summarize validation, link any related issue, and include screenshots for visible desktop changes.
