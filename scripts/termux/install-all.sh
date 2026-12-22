@@ -23,5 +23,6 @@ bash ./scripts/termux/install/install-starship.sh
 bash ./scripts/termux/install/install-stow.sh
 bash ./scripts/termux/install/install-termux-api.sh
 bash ./scripts/termux/install/install-tmux.sh
+bash ./scripts/termux/install/install-which.sh
 
 echo "Finished installing Termux packages..."
