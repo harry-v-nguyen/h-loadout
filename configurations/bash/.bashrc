@@ -44,9 +44,14 @@ parse_git_branch() {
 PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\] \[\033[01;35m\](\@)\[\033[00m\]: \[\033[01;34m\]\w \[\033[01;31m\]$(parse_git_branch)\[\033[00m\]\n\$ '
 
 # Tab completion / Readline enhancements
-if [[ -z ${BASH_COMPLETION_VERSINFO+x} && -r /usr/share/bash-completion/bash_completion ]]; then
-    source /usr/share/bash-completion/bash_completion
+bash_completion="/usr/share/bash-completion/bash_completion"
+if [[ -n ${TERMUX_VERSION:-${TERMUX_APP__VERSION_NAME:-}} && -n ${PREFIX:-} ]]; then
+    bash_completion="$PREFIX/share/bash-completion/bash_completion"
 fi
+if [[ -z ${BASH_COMPLETION_VERSINFO+x} && -r "$bash_completion" ]]; then
+    source "$bash_completion"
+fi
+unset bash_completion
 
 bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
@@ -70,11 +75,15 @@ fi
 
 # fzf for enhanced Ctrl+R reverse search
 if command -v fzf &> /dev/null; then
-    if [[ -r /usr/share/fzf/completion.bash ]]; then
-        source /usr/share/fzf/completion.bash
-    fi
-    if [[ -r /usr/share/doc/fzf/examples/key-bindings.bash ]]; then
-        source /usr/share/doc/fzf/examples/key-bindings.bash
+    if [[ -n ${TERMUX_VERSION:-${TERMUX_APP__VERSION_NAME:-}} ]]; then
+        source <(fzf --bash)
+    else
+        if [[ -r /usr/share/fzf/completion.bash ]]; then
+            source /usr/share/fzf/completion.bash
+        fi
+        if [[ -r /usr/share/doc/fzf/examples/key-bindings.bash ]]; then
+            source /usr/share/doc/fzf/examples/key-bindings.bash
+        fi
     fi
 fi
 
