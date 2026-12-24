@@ -15,6 +15,7 @@ sudo apt-get install -y build-essential ca-certificates curl git ncurses-term un
 ./scripts/ubuntu-24.04/install/install-neofetch.sh
 ./scripts/ubuntu-24.04/install/install-node.sh
 ./scripts/ubuntu-24.04/install/install-codex.sh
+./scripts/ubuntu-24.04/install/install-docker.sh
 ./scripts/ubuntu-24.04/install/install-nvim.sh
 ./scripts/ubuntu-24.04/install/install-python.sh
 ./scripts/ubuntu-24.04/install/install-ripgrep.sh
